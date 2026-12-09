@@ -1,0 +1,94 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(n\\ge3\\), let \\(\\beta\\) be an indeterminate, and work in the Temperley–Lieb algebra \\(TL_n(\\beta)\\) over \\(K=\\mathbb C(\\beta)\\). Write \\(T_n(u,\\beta)\\) for the double-row transfer operator (4.27)",
+      "id": "generic-temperley-lieb",
+      "lean_fragment": "def prRelations {R : Type} [CommRing R] (n : ℕ) (beta : R) :\n    Set (FreeAlgebra R (Fin (n - 1))) :=\n  let e := FreeAlgebra.ι R (X := Fin (n - 1))\n  {r | (∃ i, r = e i ^ 2 - beta • e i) ∨\n    (∃ i j, (i.val + 1 = j.val ∨ j.val + 1 = i.val) ∧\n      r = e i * e j * e i - e i) ∨\n    (∃ i j, (i.val + 1 < j.val ∨ j.val + 1 < i.val) ∧\n      r = e i * e j - e j * e i)}\n\nnoncomputable abbrev prRelationIdeal {R : Type} [CommRing R] (n : ℕ) (beta : R) :=\n  (TwoSidedIdeal.span (prRelations n beta)).asIdeal\n\nnoncomputable abbrev prTL {R : Type} [CommRing R] (n : ℕ) (beta : R) :=\n  FreeAlgebra R (Fin (n - 1)) ⧸ prRelationIdeal n beta\n\nnoncomputable def prGenerator {R : Type} [CommRing R] (n : ℕ) (beta : R) (i : ℕ) : prTL n beta :=\n  if h : i < n - 1 then Ideal.Quotient.mk (prRelationIdeal n beta) (FreeAlgebra.ι R ⟨i, h⟩)\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use \\(R(u)=1+ue\\) with identity boundary elements as in (4.25). Write \\(Q_n(u,\\beta)\\) for the sum \\(\\sum_{j=0}^{n-2}\\sum_{k=0}^{n-2-j}u^{2k}S^{(n)}_{j,k}(u,\\beta)\\) in (4.45). The normalization of the Hamiltonian is \\(h=(-2/\\beta)^{-(n-2)}Q_n(-2/\\beta,\\beta)\\). In (4.93), “non-degenerate” is read as squarefree over \\(\\mathbb C\\).",
+      "id": "transfer-and-normalization",
+      "lean_fragment": "noncomputable def prPlaquette {R : Type} [CommRing R] (n : ℕ) (beta u : R) (i : ℕ) : prTL n beta :=\n  1 + u • prGenerator n beta i\n\n/-- Stack the upper row of (4.41) in decreasing generator order and reflect\nit below the cup–cap e_(j+1). The interval has n-j-k strands. -/\nnoncomputable def prStrip {R : Type} [CommRing R] (n : ℕ) (beta u : R) (j : ℕ) : ℕ → prTL n beta\n  | 0 => prGenerator n beta j\n  | r + 1 =>\n    let tile := prPlaquette n beta u (j + r + 1)\n    tile * prStrip n beta u j r * tile\n\n/-- The non-scalar part of (4.45) after removing the displayed prefactor. -/\nnoncomputable def prReducedTransfer {R : Type} [CommRing R] (n : ℕ) (beta u : R) : prTL n beta :=\n  ∑ j ∈ Finset.range (n - 1), ∑ k ∈ Finset.range (n - 1 - j),\n    u ^ (2 * k) • prStrip n beta u j (n - 2 - j - k)\n\nnoncomputable def prGeometricSum {R : Type} [CommRing R] (m : ℕ) (x : R) : R :=\n  ∑ i ∈ Finset.range m, x ^ i\n\nnoncomputable def prTransfer {R : Type} [CommRing R] (n : ℕ) (beta u : R) : prTL n beta :=\n  (beta * prGeometricSum (n + 1) (u ^ 2) + 2 * u * prGeometricSum n (u ^ 2)) •\n    (1 : prTL n beta) +\n  (u * (beta + 2 * u) * (2 + beta * u)) • prReducedTransfer n beta u\n\n/-- The normalization in (4.74), evaluated at the reciprocal identity point.\nFor a complex specialization this formula is used only at beta ≠ 0. -/\nnoncomputable def prPrincipalHamiltonian {K : Type} [Field K] (n : ℕ) (beta : K) : prTL n beta :=\n  let point := -2 / beta\n  ((point ^ (n - 2))⁻¹) • prReducedTransfer n beta point",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The second branch of (4.87) specifies a monic reduced common denominator \\(f_n\\) by the identity\n\\[\nT_n(u,\\beta)=\\bigl(\\beta[n+1]_{u^2}+2u[n]_{u^2}\\bigr)1_n+\n\\frac{u(\\beta+2u)(2+\\beta u)}{f_n(\\beta)}\n\\sum_{i=1}^{d-1}a_i(u,\\beta)h^i.\n\\]\nHere \\([m]_z=\\sum_{j=0}^{m-1}z^j\\), each \\(a_i\\) lies in \\(\\mathbb C[\\beta,u]\\), and for every complex root \\(b\\) of \\(f_n\\) at least one \\(a_i(u,b)\\) is a nonzero polynomial in \\(u\\).",
+      "id": "reduced-common-denominator",
+      "lean_fragment": "def prReducedDenominator (n : ℕ) (f : prFugacityPolynomial) : Prop :=\n  let h := prGenericHamiltonian n\n  let degree := (minpoly prGenericField h).natDegree\n  f.Monic ∧\n    ∃ coefficients : Fin (degree - 1) → Polynomial prFugacityPolynomial,\n      (∀ b : ℂ, f.eval b = 0 →\n        ∃ i, (coefficients i).map (Polynomial.evalRingHom b) ≠ 0) ∧\n      ∀ u : prGenericField,\n        (algebraMap prFugacityPolynomial prGenericField f) • prReducedTransfer n prGenericBeta u =\n          ∑ i, (coefficients i).eval₂ (algebraMap prFugacityPolynomial prGenericField) u •\n            h ^ (i.val + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Conjecture 4.20 predicts that this denominator exists for every \\(n\\ge3\\) and has the following factorization with \\(p_n\\) even and without repeated complex roots.\n\\[\nf_n(\\beta)=(\\beta^{2n}-4^n)^{n-2}p_n(\\beta).\n\\]",
+      "id": "factorization-and-squarefreeness",
+      "lean_fragment": "/-- The even polynomial has no multiple complex roots. Degree zero is allowed. -/\ndef prEvenSquarefree (p : prFugacityPolynomial) : Prop :=\n  (∀ b : ℂ, p.eval (-b) = p.eval b) ∧ Squarefree p\n\n/-- Poncini–Rasmussen, Conjecture 4.20, with the denominator from (4.87). -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 3 ≤ n →\n    ∃ f p : prFugacityPolynomial, prReducedDenominator n f ∧\n      f = ((Polynomial.X : prFugacityPolynomial) ^ (2 * n) - 4 ^ n) ^ (n - 2) * p ∧\n      prEvenSquarefree p",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a585e16fdb5d7e73ac9a47df95604a8d41240bf9",
+  "reading": {
+    "en": {
+      "contribution": "The target uses the original second Hamiltonian and asserts a reduced generic expansion with the prescribed factor and an even squarefree residual for all n≥3.",
+      "credit": "Xavier Poncini and Jørgen Rasmussen, Integrability of planar-algebraic models, arXiv:2206.14462v1 (29 June 2022) and v2 (12 July 2023), Conjecture 4.20. The authors report the n=3,4,5 denominators in (4.90)–(4.92).",
+      "motivation": "The common denominator locates candidates for failure of the generic Hamiltonian expansion at fixed loop fugacity.",
+      "statement": "Let \\(n\\ge3\\), let \\(\\beta\\) be an indeterminate, and work in the Temperley–Lieb algebra \\(TL_n(\\beta)\\) over \\(K=\\mathbb C(\\beta)\\). Write \\(T_n(u,\\beta)\\) for the double-row transfer operator (4.27) and \\(h=h_{-2/\\beta}\\) for the principal Hamiltonian with normalization (4.74). Let \\(d\\) be the degree of the minimal polynomial of \\(h\\) over \\(K\\).\n\nThe second branch of (4.87) specifies a monic reduced common denominator \\(f_n\\) by the identity\n\\[\nT_n(u,\\beta)=\\bigl(\\beta[n+1]_{u^2}+2u[n]_{u^2}\\bigr)1_n+\n\\frac{u(\\beta+2u)(2+\\beta u)}{f_n(\\beta)}\n\\sum_{i=1}^{d-1}a_i(u,\\beta)h^i.\n\\]\nHere \\([m]_z=\\sum_{j=0}^{m-1}z^j\\), each \\(a_i\\) lies in \\(\\mathbb C[\\beta,u]\\), and for every complex root \\(b\\) of \\(f_n\\) at least one \\(a_i(u,b)\\) is a nonzero polynomial in \\(u\\).\n\nConjecture 4.20 predicts that this denominator exists for every \\(n\\ge3\\) and has the following factorization with \\(p_n\\) even and without repeated complex roots.\n\\[\nf_n(\\beta)=(\\beta^{2n}-4^n)^{n-2}p_n(\\beta).\n\\]",
+      "title": "Poncini–Rasmussen Conjecture 4.20 on the Temperley–Lieb transfer denominator"
+    },
+    "zh": {
+      "contribution": "目标沿用原文第二主哈密顿量的归一化，断言每个 n≥3 都存在约分展开，其分母具有指定因子，余因子为无重复复根的偶多项式。",
+      "credit": "Xavier Poncini 与 Jørgen Rasmussen 在 2022 年 6 月 29 日的 arXiv:2206.14462v1 提出猜想 4.20，2023 年 7 月 12 日的 v2 保留该猜想。原作者在式 (4.90)–(4.92) 计算了 n=3,4,5 的分母。",
+      "motivation": "公分母的根给出一般哈密顿量展开在固定圈权下可能失效的参数。",
+      "statement": "设 \\(n\\ge3\\)，\\(\\beta\\) 为不定元，并在域 \\(K=\\mathbb C(\\beta)\\) 上的 Temperley–Lieb 代数 \\(TL_n(\\beta)\\) 中工作。记 \\(T_n(u,\\beta)\\) 为式 (4.27) 的双行转移算子，\\(h=h_{-2/\\beta}\\) 为按式 (4.74) 归一化的主哈密顿量。令 \\(d\\) 为 \\(h\\) 在 \\(K\\) 上的最小多项式次数。\n\n式 (4.87) 的第二分支通过下式给出首一约分公分母 \\(f_n\\)。\n\\[\nT_n(u,\\beta)=\\bigl(\\beta[n+1]_{u^2}+2u[n]_{u^2}\\bigr)1_n+\n\\frac{u(\\beta+2u)(2+\\beta u)}{f_n(\\beta)}\n\\sum_{i=1}^{d-1}a_i(u,\\beta)h^i.\n\\]\n这里 \\([m]_z=\\sum_{j=0}^{m-1}z^j\\)，各 \\(a_i\\) 属于 \\(\\mathbb C[\\beta,u]\\)，并且对 \\(f_n\\) 的每个复根 \\(b\\)，至少有一个 \\(a_i(u,b)\\) 是 \\(u\\) 的非零多项式。\n\n猜想 4.20 断言该分母对每个 \\(n\\ge3\\) 均存在，并满足下列分解式，其中 \\(p_n\\) 是无重复复根的偶多项式。\n\\[\nf_n(\\beta)=(\\beta^{2n}-4^n)^{n-2}p_n(\\beta).\n\\]",
+      "title": "蓬奇尼–拉斯穆森猜想 4.20：Temperley–Lieb 转移算子的分母"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-033915-1E44-PonciniRasmussenTemperleyLiebTransferDenominator",
+  "review_scope": {
+    "boundary_cases": "The first size is n=3, where the residual is 1. Specialized exceptional values are a separate question. The original normalized Hamiltonian can have a pole at beta=0.",
+    "correspondence": {
+      "conclusion": "The monic reduced denominator for the second branch is the product of (β^(2n)−4^n)^(n−2) and an even polynomial with no repeated complex roots.",
+      "correspondence": "The bilingual statement and frozen manuscript use the same normalization and factorization. The formal identity subtracts the scalar term, cancels the spectral prefactor and uses the actual minimal-polynomial degree.",
+      "definitions": "The paper gives the algebra in (4.5)–(4.8), the reduced transfer in (4.41) and (4.45), the Hamiltonian in (4.74) and the minimal-polynomial degree in (4.77).",
+      "hypotheses": "Integers n≥3, indeterminate beta over ℂ, the plaquette R(u)=1+u e and identity boundary elements.",
+      "reviewer": "site-review-7KB9ECKEfD10pz8EGrhNy0K0QhgoAWwsm_LRw-NOmYM",
+      "scope": "This is the factorization for the second Hamiltonian in Conjecture 4.20. The two-branch expansion, crossing refinement and classifications of the root and exceptional sets are separate source questions.",
+      "source_statement": "Conjecture 4.20, equation (4.93), of arXiv:2206.14462v2, p. 33, specifies the denominator of the u*=−2/β branch of Conjecture 4.19."
+    },
+    "dependencies": "Equations (4.5)–(4.8), (4.25), (4.41), (4.45), (4.74), (4.77), (4.87) and (4.93), and Mathlib at the frozen revision.",
+    "domains": "The generic algebra is over ℂ(β). The denominator and each coefficient of the spectral numerator lie in ℂ[β].",
+    "nonvacuity": "The n=3 computation gives a reduced expansion with denominator β⁶−64 and minimal-polynomial degree three.",
+    "preparer": "site-publication-a585e16fdb5d7e73ac9a47df95604a8d41240bf9",
+    "reviewer": "site-review-7KB9ECKEfD10pz8EGrhNy0K0QhgoAWwsm_LRw-NOmYM",
+    "source_sha256": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122",
+    "target_digest": "761467941d05eaccae12ad6e2ae463bb78ad4384a95d9fd19c6c2806ef0b89d9"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Xavier Poncini",
+      "Jørgen Rasmussen"
+    ],
+    "locator": "arXiv:2206.14462v2, p. 33, Conjecture 4.20 (4.93). The denominator is specified by Conjecture 4.19 (4.87) in the branch u* = −2/β.",
+    "path": "README.md",
+    "prior_credit": "Poncini and Rasmussen computed the denominator for n = 3, 4, 5 in (4.90)–(4.92). They reported equality of the denominator-zero and exceptional sets at those sizes in (4.100).",
+    "revision": "a585e16fdb5d7e73ac9a47df95604a8d41240bf9",
+    "sha256": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122"
+  },
+  "source_digest": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122",
+  "sources": {
+    "README.md": {
+      "sha256": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- The two-sided relations of the Temperley–Lieb presentation (4.5)–(4.8).\nHere index zero names the generator e₁. -/\ndef prRelations {R : Type} [CommRing R] (n : ℕ) (beta : R) :\n    Set (FreeAlgebra R (Fin (n - 1))) :=\n  let e := FreeAlgebra.ι R (X := Fin (n - 1))\n  {r | (∃ i, r = e i ^ 2 - beta • e i) ∨\n    (∃ i j, (i.val + 1 = j.val ∨ j.val + 1 = i.val) ∧\n      r = e i * e j * e i - e i) ∨\n    (∃ i j, (i.val + 1 < j.val ∨ j.val + 1 < i.val) ∧\n      r = e i * e j - e j * e i)}\n\nnoncomputable abbrev prRelationIdeal {R : Type} [CommRing R] (n : ℕ) (beta : R) :=\n  (TwoSidedIdeal.span (prRelations n beta)).asIdeal\n\nnoncomputable abbrev prTL {R : Type} [CommRing R] (n : ℕ) (beta : R) :=\n  FreeAlgebra R (Fin (n - 1)) ⧸ prRelationIdeal n beta\n\nnoncomputable def prGenerator {R : Type} [CommRing R] (n : ℕ) (beta : R) (i : ℕ) : prTL n beta :=\n  if h : i < n - 1 then Ideal.Quotient.mk (prRelationIdeal n beta) (FreeAlgebra.ι R ⟨i, h⟩)\n  else 0\n\n/-- The plaquette with the boundary interval from (4.25). -/\nnoncomputable def prPlaquette {R : Type} [CommRing R] (n : ℕ) (beta u : R) (i : ℕ) : prTL n beta :=\n  1 + u • prGenerator n beta i\n\n/-- Stack the upper row of (4.41) in decreasing generator order and reflect\nit below the cup–cap e_(j+1). The interval has n-j-k strands. -/\nnoncomputable def prStrip {R : Type} [CommRing R] (n : ℕ) (beta u : R) (j : ℕ) : ℕ → prTL n beta\n  | 0 => prGenerator n beta j\n  | r + 1 =>\n    let tile := prPlaquette n beta u (j + r + 1)\n    tile * prStrip n beta u j r * tile\n\n/-- The non-scalar part of (4.45) after removing the displayed prefactor. -/\nnoncomputable def prReducedTransfer {R : Type} [CommRing R] (n : ℕ) (beta u : R) : prTL n beta :=\n  ∑ j ∈ Finset.range (n - 1), ∑ k ∈ Finset.range (n - 1 - j),\n    u ^ (2 * k) • prStrip n beta u j (n - 2 - j - k)\n\nnoncomputable def prGeometricSum {R : Type} [CommRing R] (m : ℕ) (x : R) : R :=\n  ∑ i ∈ Finset.range m, x ^ i\n\nnoncomputable def prTransfer {R : Type} [CommRing R] (n : ℕ) (beta u : R) : prTL n beta :=\n  (beta * prGeometricSum (n + 1) (u ^ 2) + 2 * u * prGeometricSum n (u ^ 2)) •\n    (1 : prTL n beta) +\n  (u * (beta + 2 * u) * (2 + beta * u)) • prReducedTransfer n beta u\n\n/-- The normalization in (4.74), evaluated at the reciprocal identity point.\nFor a complex specialization this formula is used only at beta ≠ 0. -/\nnoncomputable def prPrincipalHamiltonian {K : Type} [Field K] (n : ℕ) (beta : K) : prTL n beta :=\n  let point := -2 / beta\n  ((point ^ (n - 2))⁻¹) • prReducedTransfer n beta point\n\nabbrev prFugacityPolynomial := Polynomial ℂ\nabbrev prGenericField := RatFunc ℂ\n\nnoncomputable def prGenericBeta : prGenericField :=\n  algebraMap prFugacityPolynomial prGenericField Polynomial.X\n\nnoncomputable def prGenericHamiltonian (n : ℕ) : prTL n prGenericBeta :=\n  prPrincipalHamiltonian n prGenericBeta\n\n/-- Equation (4.87) in the second branch after clearing the denominator and\nremoving the common prefactor. Each outer polynomial uses the variable u and\nhas coefficients in the complex polynomial ring in beta. -/\ndef prReducedDenominator (n : ℕ) (f : prFugacityPolynomial) : Prop :=\n  let h := prGenericHamiltonian n\n  let degree := (minpoly prGenericField h).natDegree\n  f.Monic ∧\n    ∃ coefficients : Fin (degree - 1) → Polynomial prFugacityPolynomial,\n      (∀ b : ℂ, f.eval b = 0 →\n        ∃ i, (coefficients i).map (Polynomial.evalRingHom b) ≠ 0) ∧\n      ∀ u : prGenericField,\n        (algebraMap prFugacityPolynomial prGenericField f) • prReducedTransfer n prGenericBeta u =\n          ∑ i, (coefficients i).eval₂ (algebraMap prFugacityPolynomial prGenericField) u •\n            h ^ (i.val + 1)\n\n/-- Failure of a single polynomial expression valid for the whole transfer\nfamily in the specialized Temperley–Lieb algebra. -/\ndef prExceptionalAtNonzero (n : ℕ) (beta : ℂ) (_ : beta ≠ 0) : Prop :=\n  ¬ ∃ degree : ℕ, ∃ coefficients : Fin degree → Polynomial ℂ,\n    ∀ u : ℂ, prTransfer n beta u =\n      ∑ i, (coefficients i).eval u • prPrincipalHamiltonian n beta ^ i.val\n\n/-- The even polynomial has no multiple complex roots. Degree zero is allowed. -/\ndef prEvenSquarefree (p : prFugacityPolynomial) : Prop :=\n  (∀ b : ℂ, p.eval (-b) = p.eval b) ∧ Squarefree p\n\n/-- Poncini–Rasmussen, Conjecture 4.20, with the denominator from (4.87). -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 3 ≤ n →\n    ∃ f p : prFugacityPolynomial, prReducedDenominator n f ∧\n      f = ((Polynomial.X : prFugacityPolynomial) ^ (2 * n) - 4 ^ n) ^ (n - 2) * p ∧\n      prEvenSquarefree p\n",
+    "state": "preparing",
+    "target_digest": "761467941d05eaccae12ad6e2ae463bb78ad4384a95d9fd19c6c2806ef0b89d9"
+  },
+  "target_id": "proposition"
+}

@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At n=3 there are two generators with an adjacent pair. The out-of-range generator case never occurs in the transfer sum.",
+      "clause": "generic-temperley-lieb",
+      "conclusion": "The quotient imposes the square, adjacent and distant-generator relations of the original diagram algebra.",
+      "definitions": "The two-sided span of the three relation families quotients the free algebra on n−1 generators. Index zero represents e₁.",
+      "dependencies": "Equations (4.5)–(4.8) and Mathlib FreeAlgebra, TwoSidedIdeal and RatFunc.",
+      "hypotheses": "The generic parameter is the image of Polynomial.X in RatFunc ℂ. Adjacent relations apply in both ordered orientations.",
+      "nonvacuity": "The generator-to-zero augmentation factors through the quotient. The standard diagram realization has a distinct identity diagram.",
+      "quantifiers": "The final proposition ranges over every natural n at least three. The generic field is the fraction field of the complex polynomial ring in beta.",
+      "scope_and_credit": "Poncini and Rasmussen, arXiv:2206.14462v2, §4.1 and Conjecture 4.20.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At j+k=n−2 the strip is e_(j+1) by (4.41). The pole at beta=0 in (B.15) is outside the generic evaluation.",
+      "clause": "transfer-and-normalization",
+      "conclusion": "The scalar and non-scalar terms give (4.45). The reduced sum at −2/β divided by that point to the (n−2)nd power is the normalization in (4.74).",
+      "definitions": "The initial strip is e_(j+1). Each extension puts the next plaquette on both sides of the previous strip. The weights in the double sum are u^(2k).",
+      "dependencies": "Equations (4.25), (4.27), (4.41), (4.44), (4.45), (4.74) and (B.15).",
+      "hypotheses": "The boundary elements are identities. The generic beta is nonzero, so −2/β and its (n−2)nd power are invertible.",
+      "nonvacuity": "At n=3 the reduced sum is (1+u²)(e₁+e₂)+u(e₁e₂+e₂e₁). The normalization gives (B.15).",
+      "quantifiers": "The transfer uses j=0,…,n−2 and k=0,…,n−2−j for each n.",
+      "scope_and_credit": "Poncini and Rasmussen specify the strip and both principal Hamiltonians. This target uses the second Hamiltonian.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For constant f the root condition is vacuous. A root may cancel in a proper subset of the numerators.",
+      "clause": "reduced-common-denominator",
+      "conclusion": "The identity clears f after removing the scalar term and cancelling the common nonzero spectral polynomial. Over the infinite field equality at every u is polynomial equality in the diagram coefficients.",
+      "definitions": "The outer polynomial variable is u and its coefficients lie in ℂ[β]. Fin (degree−1) indexes positive powers through the actual minimal-polynomial degree minus one.",
+      "dependencies": "Conjecture 4.19 and (4.77), (4.87). Power independence and collective reduction make the monic common denominator unique whenever the expansion exists.",
+      "hypotheses": "Monicity makes f nonzero. Joint reduction forbids a common factor β−b of f and all scalar coefficients of all numerators.",
+      "nonvacuity": "At n=3 the power-basis determinant in the non-scalar subspace is (β⁶−64)/(8β³). For every root of β⁶−64 the u² coefficient in the cleared h² numerator is nonzero.",
+      "quantifiers": "For each n and denominator f, one numerator family works for every spectral value u in ℂ(β) and satisfies the root condition at every complex b.",
+      "scope_and_credit": "The second branch of Conjecture 4.19 defines the denominator. Poncini and Rasmussen computed the n=3,4,5 cases in (4.90)–(4.92).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n=3 the residual is 1. The formula permits a simple root of p to coincide with a root of the prescribed factor.",
+      "clause": "factorization-and-squarefreeness",
+      "conclusion": "The prescribed factor is (X^(2*n)−4^n)^(n−2). The residual polynomial is even and squarefree.",
+      "definitions": "Squarefreeness of nonzero p over ℂ is equivalent to absence of repeated complex roots. The equality at b and −b characterizes even polynomials.",
+      "dependencies": "Conjecture 4.20, (4.93), and the repeated-root comparison after (4.99).",
+      "hypotheses": "The reduced-expansion predicate identifies f for the same normalization used in (4.87).",
+      "nonvacuity": "The n=3 denominator is β⁶−64, as in (4.90). The usage of degenerate root after (4.99) supports the squarefree reading.",
+      "quantifiers": "Every natural n≥3 has witnesses f and p in ℂ[β]. The parity condition ranges over all complex evaluation points.",
+      "scope_and_credit": "Xavier Poncini and Jørgen Rasmussen posed the same conjecture in arXiv:2206.14462v1, submitted 29 June 2022. The frozen manuscript cites the verified 12 July 2023 revision.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f3cd9caa8366cbb88a74ee2e070db53635ee11cb7a844c97b55dc5870060dc7e",
+  "repository": "lean4human/L4H-20261209-033915-1E44-PonciniRasmussenTemperleyLiebTransferDenominator",
+  "reviewer_operation": "site-review-7KB9ECKEfD10pz8EGrhNy0K0QhgoAWwsm_LRw-NOmYM",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Conjecture 4.20 uses the denominator defined in (4.87) for the original second Hamiltonian. The frozen proposition includes existence of this reduced expansion and uses the actual generic minimal-polynomial degree. Independence of the powers, monicity and the collective root test fix the common denominator. The prescribed factor, n≥3 bound and even squarefree residual agree with (4.93). The usage of degenerate root after (4.99) supports the squarefree reading. Conjectures 4.19 and B.4 and the two questions after (4.100) have separate scopes.",
+  "source_digest": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122",
+  "target_id": "proposition"
+}
