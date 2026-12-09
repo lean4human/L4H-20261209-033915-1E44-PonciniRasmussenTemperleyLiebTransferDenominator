@@ -24,6 +24,30 @@
           "value": "预测因子给出一般幂基展开可能无法直接专门化的一批明确圈权参数。确定例外集合还涉及余因子的根以及专门化后的哈密顿量幂空间。"
         }
       },
+      "review": {
+        "boundary_cases": "The first size is n=3, where the residual is 1. Specialized exceptional values are a separate question. The original normalized Hamiltonian can have a pole at beta=0.",
+        "correspondence": {
+          "conclusion": "The monic reduced denominator for the second branch is the product of (β^(2n)−4^n)^(n−2) and an even polynomial with no repeated complex roots.",
+          "correspondence": "The bilingual statement and frozen manuscript use the same normalization and factorization. The formal identity subtracts the scalar term, cancels the spectral prefactor and uses the actual minimal-polynomial degree.",
+          "definitions": "The paper gives the algebra in (4.5)–(4.8), the reduced transfer in (4.41) and (4.45), the Hamiltonian in (4.74) and the minimal-polynomial degree in (4.77).",
+          "hypotheses": "Integers n≥3, indeterminate beta over ℂ, the plaquette R(u)=1+u e and identity boundary elements.",
+          "reviewer": "site-review-7KB9ECKEfD10pz8EGrhNy0K0QhgoAWwsm_LRw-NOmYM",
+          "scope": "This is the factorization for the second Hamiltonian in Conjecture 4.20. The two-branch expansion, crossing refinement and classifications of the root and exceptional sets are separate source questions.",
+          "source_statement": "Conjecture 4.20, equation (4.93), of arXiv:2206.14462v2, p. 33, specifies the denominator of the u*=−2/β branch of Conjecture 4.19."
+        },
+        "dependencies": "Equations (4.5)–(4.8), (4.25), (4.41), (4.45), (4.74), (4.77), (4.87) and (4.93), and Mathlib at the frozen revision.",
+        "domains": "The generic algebra is over ℂ(β). The denominator and each coefficient of the spectral numerator lie in ℂ[β].",
+        "evidence": {
+          "audit_sha256": "66bfac9a7618ba7c341b2320f0ad497db6bd4b60f3862850a2fc0be160a5d604",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f3cd9caa8366cbb88a74ee2e070db53635ee11cb7a844c97b55dc5870060dc7e"
+        },
+        "nonvacuity": "The n=3 computation gives a reduced expansion with denominator β⁶−64 and minimal-polynomial degree three.",
+        "preparer": "site-publication-a585e16fdb5d7e73ac9a47df95604a8d41240bf9",
+        "reviewer": "site-review-7KB9ECKEfD10pz8EGrhNy0K0QhgoAWwsm_LRw-NOmYM",
+        "source_sha256": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122",
+        "target_digest": "761467941d05eaccae12ad6e2ae463bb78ad4384a95d9fd19c6c2806ef0b89d9"
+      },
       "source": {
         "authors": [
           "Xavier Poncini",
@@ -35,7 +59,7 @@
         "revision": "a585e16fdb5d7e73ac9a47df95604a8d41240bf9",
         "sha256": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "761467941d05eaccae12ad6e2ae463bb78ad4384a95d9fd19c6c2806ef0b89d9"
     }
   }
