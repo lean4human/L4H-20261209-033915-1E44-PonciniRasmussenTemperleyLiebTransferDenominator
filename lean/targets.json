@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-033915-1E44-PonciniRasmussenTemperleyLiebTransferDenominator",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(n\\ge3\\), let \\(\\beta\\) be an indeterminate, and work in the Temperley–Lieb algebra \\(TL_n(\\beta)\\) over \\(K=\\mathbb C(\\beta)\\). Write \\(T_n(u,\\beta)\\) for the double-row transfer operator (4.27) and \\(h=h_{-2/\\beta}\\) for the principal Hamiltonian with normalization (4.74). Let \\(d\\) be the degree of the minimal polynomial of \\(h\\) over \\(K\\).\n\nThe second branch of (4.87) specifies a monic reduced common denominator \\(f_n\\) by the identity\n\\[\nT_n(u,\\beta)=\\bigl(\\beta[n+1]_{u^2}+2u[n]_{u^2}\\bigr)1_n+\n\\frac{u(\\beta+2u)(2+\\beta u)}{f_n(\\beta)}\n\\sum_{i=1}^{d-1}a_i(u,\\beta)h^i.\n\\]\nHere \\([m]_z=\\sum_{j=0}^{m-1}z^j\\), each \\(a_i\\) lies in \\(\\mathbb C[\\beta,u]\\), and for every complex root \\(b\\) of \\(f_n\\) at least one \\(a_i(u,b)\\) is a nonzero polynomial in \\(u\\).\n\nConjecture 4.20 predicts that this denominator exists for every \\(n\\ge3\\) and has the following factorization with \\(p_n\\) even and without repeated complex roots.\n\\[\nf_n(\\beta)=(\\beta^{2n}-4^n)^{n-2}p_n(\\beta).\n\\]",
+          "title": "Poncini–Rasmussen Conjecture 4.20 on the Temperley–Lieb transfer denominator",
+          "value": "The predicted factor gives explicit candidate fugacities where the generic power-basis expression may fail to specialize. Determining the exceptional set also requires analyzing the remaining roots and the specialized Hamiltonian power spans."
+        },
+        "zh": {
+          "statement": "设 \\(n\\ge3\\)，\\(\\beta\\) 为不定元，并在域 \\(K=\\mathbb C(\\beta)\\) 上的 Temperley–Lieb 代数 \\(TL_n(\\beta)\\) 中工作。记 \\(T_n(u,\\beta)\\) 为式 (4.27) 的双行转移算子，\\(h=h_{-2/\\beta}\\) 为按式 (4.74) 归一化的主哈密顿量。令 \\(d\\) 为 \\(h\\) 在 \\(K\\) 上的最小多项式次数。\n\n式 (4.87) 的第二分支通过下式给出首一约分公分母 \\(f_n\\)。\n\\[\nT_n(u,\\beta)=\\bigl(\\beta[n+1]_{u^2}+2u[n]_{u^2}\\bigr)1_n+\n\\frac{u(\\beta+2u)(2+\\beta u)}{f_n(\\beta)}\n\\sum_{i=1}^{d-1}a_i(u,\\beta)h^i.\n\\]\n这里 \\([m]_z=\\sum_{j=0}^{m-1}z^j\\)，各 \\(a_i\\) 属于 \\(\\mathbb C[\\beta,u]\\)，并且对 \\(f_n\\) 的每个复根 \\(b\\)，至少有一个 \\(a_i(u,b)\\) 是 \\(u\\) 的非零多项式。\n\n猜想 4.20 断言该分母对每个 \\(n\\ge3\\) 均存在，并满足下列分解式，其中 \\(p_n\\) 是无重复复根的偶多项式。\n\\[\nf_n(\\beta)=(\\beta^{2n}-4^n)^{n-2}p_n(\\beta).\n\\]",
+          "title": "蓬奇尼–拉斯穆森猜想 4.20：Temperley–Lieb 转移算子的分母",
+          "value": "预测因子给出一般幂基展开可能无法直接专门化的一批明确圈权参数。确定例外集合还涉及余因子的根以及专门化后的哈密顿量幂空间。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Xavier Poncini",
+          "Jørgen Rasmussen"
+        ],
+        "locator": "arXiv:2206.14462v2, p. 33, Conjecture 4.20 (4.93). The denominator is specified by Conjecture 4.19 (4.87) in the branch u* = −2/β.",
+        "path": "README.md",
+        "prior_credit": "Poncini and Rasmussen computed the denominator for n = 3, 4, 5 in (4.90)–(4.92). They reported equality of the denominator-zero and exceptional sets at those sizes in (4.100).",
+        "revision": "a585e16fdb5d7e73ac9a47df95604a8d41240bf9",
+        "sha256": "c4df68387c5fac474183ed4351e1a0c13620f2ca2aa65fa0628f04fb647d9122"
+      },
+      "state": "preparing",
+      "target_digest": "761467941d05eaccae12ad6e2ae463bb78ad4384a95d9fd19c6c2806ef0b89d9"
+    }
+  }
 }
